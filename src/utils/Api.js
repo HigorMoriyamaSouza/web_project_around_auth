@@ -14,7 +14,7 @@ class Api {
         /*
          * STORES CARDS ENDPOINT.
          */        
-       this._cardsDataUrl = `${this._options.baseUrl}/cards`;
+        this._cardsDataUrl = `${this._options.baseUrl}/cards`;
     }
 
     /*

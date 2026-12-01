@@ -8,6 +8,8 @@ export default function Header() {
                 className="logo header__logo"
                 src={logo}
             />
+
+            {/* <h1 className="header__title">Login</h1> */}
         </header>
     );
 }

@@ -1,11 +1,50 @@
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom"
+import Login from "./AuthenticationAuthorization/Login.jsx"
 import Header from './Header/Header.jsx'
 import Main from './Main/Main.jsx'
 import Footer from './Footer/Footer.jsx'
 import { useState, useEffect } from 'react'
 import { api } from '../utils/api.js'
 import { CurrentUserContext } from '../contexts/CurrentUserContext.js'
+import ProtectedRoute from "./ProtectedRoute/ProtectedRoute.jsx"
+import Register from "./AuthenticationAuthorization/Register.jsx"
+import * as auth from "../utils/auth.js"
 
-export default function App() {
+export default function App() { 
+  
+  const [userData, setUserData] = useState({
+    email: "",
+    password: ""
+  });
+  
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  
+  const navigate = useNavigate();
+
+  /*
+   * Authentication / Authorization:
+  */
+  const handleRegistration = ({ email, password }) => auth.register(email, password)
+    .then(() => navigate("/signin"))
+    .catch(console.log("Error!"));
+
+  const handleLogin = ({ email, password }) => {
+    if (!email || !password) {
+      return;
+    }
+
+    auth
+      .authorize(email, password)
+      .then((data) => {
+
+        if (data.token) {
+          setUserData(data.user);
+          setIsLoggedIn(true);
+          navigate("/");
+        }
+
+      }).catch(console.error);
+  }
 
   //Popups:
   const [popup, setPopup] = useState(null);
@@ -14,7 +53,9 @@ export default function App() {
   const handleOpenPopup = popup => setPopup(popup);
   const handleClosePopup = () => setPopup(null);
 
-  //User:
+  /*
+   * User:
+  */
   //Loads user data from the api for the User Context: 
   const [currentUser, setCurrentUser] = useState({});
   useEffect(() => {
@@ -35,7 +76,9 @@ export default function App() {
     });
   }
 
-  //Cards:
+  /*
+   * Cards:
+  */
   //Loads cards from the API:
   const [cards, setCards] = useState([]);
   const handlesCardsLoad = () => api.getCards().then(cardsData => setCards(cardsData));
@@ -71,22 +114,60 @@ export default function App() {
   }
   
   return (
-    <>
-      <div className="page__content">
-        <CurrentUserContext.Provider value={{ currentUser, handleUpdateUser, handleUpdateAvatar }}>
-          <Header />
-          <Main
-            onOpenPopup={handleOpenPopup}
-            onClosePopup={handleClosePopup}
-            popup={popup}
-            cards={cards}
-            onAddPlaceSubmit={handleAddPlaceSubmit}
-            onCardLike={handleCardLike}
-            onCardDelete={handleCardDelete}
-          />
-          <Footer />
-        </CurrentUserContext.Provider>
-      </div>
-    </>
+    <Routes>
+      {
+        //NONEXISTENT ROUTES:
+      }
+      <Route
+        path="*"
+        element={
+          <ProtectedRoute isLoggedIn={isLoggedIn}>
+            <Navigate to="/" replace/> 
+          </ProtectedRoute>
+        }
+      ></Route>
+
+      {
+        //REGISTER:
+      }
+      <Route
+        path="/signup"
+        element={<Register handleRegistration={handleRegistration}/>}
+      ></Route>
+
+      {
+        //LOGIN:
+      }
+      <Route
+        path="/signin"
+        element={<Login handleLogin={handleLogin}/>}
+      ></Route>
+
+      {
+        //CONTENT ROUTE:
+      }
+      <Route 
+        path="/"
+        element={
+          <ProtectedRoute isLoggedIn={isLoggedIn}>
+            <div className="page__content">
+              <CurrentUserContext.Provider value={{ currentUser, handleUpdateUser, handleUpdateAvatar }}>
+                <Header />
+                <Main
+                  onOpenPopup={handleOpenPopup}
+                  onClosePopup={handleClosePopup}
+                  popup={popup}
+                  cards={cards}
+                  onAddPlaceSubmit={handleAddPlaceSubmit}
+                  onCardLike={handleCardLike}
+                  onCardDelete={handleCardDelete}
+                />
+                <Footer />
+              </CurrentUserContext.Provider>
+            </div>
+          </ProtectedRoute>
+        }
+      ></Route>
+    </Routes>
   )
 }

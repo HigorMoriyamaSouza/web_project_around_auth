@@ -54,12 +54,12 @@ export default function Main(props) {
                 {
                     //Cards Rendering 
                     props.cards.map(card => <Card 
-                                        key={card._id} 
-                                        card={card} 
-                                        onOpen={props.onOpenPopup}
-                                        onCardLike={props.onCardLike}
-                                        onCardDelete={props.onCardDelete}
-                                      />)
+                                      key={card._id} 
+                                      card={card} 
+                                      onOpen={props.onOpenPopup}
+                                      onCardLike={props.onCardLike}
+                                      onCardDelete={props.onCardDelete}
+                                  />)
                 }
             </ul>
           </section>
