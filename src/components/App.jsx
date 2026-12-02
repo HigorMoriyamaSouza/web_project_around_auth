@@ -9,21 +9,34 @@ import { CurrentUserContext } from '../contexts/CurrentUserContext.js'
 import ProtectedRoute from "./ProtectedRoute/ProtectedRoute.jsx"
 import Register from "./AuthenticationAuthorization/Register.jsx"
 import * as auth from "../utils/auth.js"
+import { setToken, getToken } from "../utils/token.js"
 
 export default function App() { 
-  
-  const [userData, setUserData] = useState({
-    email: "",
-    password: ""
-  });
-  
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  
   const navigate = useNavigate();
-
-  /*
-   * Authentication / Authorization:
+  
+  /* 
+  * Authentication / Authorization:
   */
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  //Token Verification:
+  useEffect(() => {
+    const jwt = getToken();
+
+    if (!jwt) {
+      return;
+    }
+
+    api
+      .getUser(jwt)
+      .then(data => {
+        //Future code to update user data.
+        setIsLoggedIn(true);
+        navigate("/");
+      })
+      .catch(console.error);
+  }, []);
+
   const handleRegistration = ({ email, password }) => auth.register(email, password)
     .then(() => navigate("/signin"))
     .catch(console.log("Error!"));
@@ -38,7 +51,8 @@ export default function App() {
       .then((data) => {
 
         if (data.token) {
-          setUserData(data.user);
+          setToken(data.token);
+          //Future code to update user data.
           setIsLoggedIn(true);
           navigate("/");
         }
