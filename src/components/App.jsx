@@ -9,7 +9,7 @@ import { CurrentUserContext } from '../contexts/CurrentUserContext.js'
 import ProtectedRoute from "./ProtectedRoute/ProtectedRoute.jsx"
 import Register from "./AuthenticationAuthorization/Register.jsx"
 import * as auth from "../utils/auth.js"
-import { setToken, getToken } from "../utils/token.js"
+import { setToken, getToken, removeToken } from "../utils/token.js"
 
 export default function App() { 
   const navigate = useNavigate();
@@ -17,6 +17,7 @@ export default function App() {
   /* 
   * Authentication / Authorization:
   */
+  const [userAccount, setUserAccount] = useState();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   //Token Verification:
@@ -29,8 +30,8 @@ export default function App() {
 
     api
       .getUser(jwt)
-      .then(data => {
-        //Future code to update user data.
+      .then(response => {
+        setUserAccount(response.data.email);
         setIsLoggedIn(true);
         navigate("/");
       })
@@ -52,12 +53,18 @@ export default function App() {
 
         if (data.token) {
           setToken(data.token);
-          //Future code to update user data.
+          setUserAccount(email);
           setIsLoggedIn(true);
           navigate("/");
         }
 
       }).catch(console.error);
+  }
+
+  const handleLogout = () => {
+    removeToken();
+    navigate("/signin");
+    setIsLoggedIn(false);
   }
 
   //Popups:
@@ -166,7 +173,11 @@ export default function App() {
           <ProtectedRoute isLoggedIn={isLoggedIn}>
             <div className="page__content">
               <CurrentUserContext.Provider value={{ currentUser, handleUpdateUser, handleUpdateAvatar }}>
-                <Header />
+                <Header 
+                  userEmail={userAccount} 
+                  isLoggedIn={isLoggedIn} 
+                  handleLogout={handleLogout} 
+                />
                 <Main
                   onOpenPopup={handleOpenPopup}
                   onClosePopup={handleClosePopup}
