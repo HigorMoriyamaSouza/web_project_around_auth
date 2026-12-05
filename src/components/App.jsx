@@ -10,15 +10,23 @@ import ProtectedRoute from "./ProtectedRoute/ProtectedRoute.jsx"
 import Register from "./AuthenticationAuthorization/Register.jsx"
 import * as auth from "../utils/auth.js"
 import { setToken, getToken, removeToken } from "../utils/token.js"
+import InfoTooltip from './Main/components/Popup/components/InfoTooltip/InfoTooltip.jsx'
+import Popup from './Main/components/Popup/Popup.jsx'
+import success from '../images/success.svg'
+import failure from '../images/failure.svg'
 
 export default function App() { 
   const navigate = useNavigate();
   
+   const handleOpenPopup = popup => setPopup(popup);
   /* 
   * Authentication / Authorization:
   */
   const [userAccount, setUserAccount] = useState();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  const successInfoPopup = {title: "Success!", children: <InfoTooltip image={success} imageAltText={"Success image."} msg={"Operation succeded!"} /> };
+  const failureInfoPopup = {title: "Warning!", children: <InfoTooltip image={failure} imageAltText={"Failure image."} msg={"An error has occured, please try again!"} /> };
 
   //Token Verification:
   useEffect(() => {
@@ -39,8 +47,14 @@ export default function App() {
   }, []);
 
   const handleRegistration = ({ email, password }) => auth.register(email, password)
-    .then(() => navigate("/signin"))
-    .catch(console.log("Error!"));
+    .then(() => {
+      handleOpenPopup(successInfoPopup);
+      navigate("/signin");
+    })
+    .catch((error) => {
+      handleOpenPopup(failureInfoPopup);
+      console.log(`Error: ${error}`);
+    });
 
   const handleLogin = ({ email, password }) => {
     if (!email || !password) {
@@ -58,7 +72,10 @@ export default function App() {
           navigate("/");
         }
 
-      }).catch(console.error);
+      }).catch((error) => {
+        handleOpenPopup(failureInfoPopup);
+        console.log(`Error: ${error}`);
+      });
   }
 
   const handleLogout = () => {
@@ -71,7 +88,7 @@ export default function App() {
   const [popup, setPopup] = useState(null);
 
   //Popups Open/Close functions:
-  const handleOpenPopup = popup => setPopup(popup);
+  // const handleOpenPopup = popup => setPopup(popup);
   const handleClosePopup = () => setPopup(null);
 
   /*
@@ -135,64 +152,75 @@ export default function App() {
   }
   
   return (
-    <Routes>
-      {
-        //NONEXISTENT ROUTES:
-      }
-      <Route
-        path="*"
-        element={
-          <ProtectedRoute isLoggedIn={isLoggedIn}>
-            <Navigate to="/" replace/> 
-          </ProtectedRoute>
+    <>
+        <Routes>
+        {
+          //NONEXISTENT ROUTES:
         }
-      ></Route>
+        <Route
+          path="*"
+          element={
+            <ProtectedRoute isLoggedIn={isLoggedIn}>
+              <Navigate to="/" replace/> 
+            </ProtectedRoute>
+          }
+        ></Route>
 
-      {
-        //REGISTER:
-      }
-      <Route
-        path="/signup"
-        element={<Register handleRegistration={handleRegistration}/>}
-      ></Route>
-
-      {
-        //LOGIN:
-      }
-      <Route
-        path="/signin"
-        element={<Login handleLogin={handleLogin}/>}
-      ></Route>
-
-      {
-        //CONTENT ROUTE:
-      }
-      <Route 
-        path="/"
-        element={
-          <ProtectedRoute isLoggedIn={isLoggedIn}>
-            <div className="page__content">
-              <CurrentUserContext.Provider value={{ currentUser, handleUpdateUser, handleUpdateAvatar }}>
-                <Header 
-                  userEmail={userAccount} 
-                  isLoggedIn={isLoggedIn} 
-                  handleLogout={handleLogout} 
-                />
-                <Main
-                  onOpenPopup={handleOpenPopup}
-                  onClosePopup={handleClosePopup}
-                  popup={popup}
-                  cards={cards}
-                  onAddPlaceSubmit={handleAddPlaceSubmit}
-                  onCardLike={handleCardLike}
-                  onCardDelete={handleCardDelete}
-                />
-                <Footer />
-              </CurrentUserContext.Provider>
-            </div>
-          </ProtectedRoute>
+        {
+          //REGISTER:
         }
-      ></Route>
-    </Routes>
+        <Route
+          path="/signup"
+          element={<Register handleRegistration={handleRegistration}/>}
+        ></Route>
+
+        {
+          //LOGIN:
+        }
+        <Route
+          path="/signin"
+          element={<Login handleLogin={handleLogin}/>}
+        ></Route>
+
+        {
+          //CONTENT ROUTE:
+        }
+        <Route 
+          path="/"
+          element={
+            <ProtectedRoute isLoggedIn={isLoggedIn}>
+              <div className="page__content">
+                <CurrentUserContext.Provider value={{ currentUser, handleUpdateUser, handleUpdateAvatar }}>
+                  <Header 
+                    userEmail={userAccount} 
+                    isLoggedIn={isLoggedIn} 
+                    handleLogout={handleLogout} 
+                  />
+                  <Main
+                    onOpenPopup={handleOpenPopup}
+                    onClosePopup={handleClosePopup}
+                    popup={popup}
+                    cards={cards}
+                    onAddPlaceSubmit={handleAddPlaceSubmit}
+                    onCardLike={handleCardLike}
+                    onCardDelete={handleCardDelete}
+                  />
+                  <Footer />
+                </CurrentUserContext.Provider>
+              </div>
+            </ProtectedRoute>
+          }
+        ></Route>
+      </Routes>
+
+          { 
+            //Popups Rendering
+            popup && (
+                <Popup onClose={handleClosePopup} title={popup.title}>
+                    {popup.children}
+                </Popup>
+            )
+          }
+    </>
   )
 }

@@ -82,6 +82,7 @@ export default function Login({ handleLogin }) {
             </form>
 
             <Footer />
+
         </div>
     );
 }
