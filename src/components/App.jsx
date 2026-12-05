@@ -17,16 +17,39 @@ import failure from '../images/failure.svg'
 
 export default function App() { 
   const navigate = useNavigate();
-  
-   const handleOpenPopup = popup => setPopup(popup);
+
+  /*
+   * Popups:
+  */
+  const [popup, setPopup] = useState(null);
+
+  //Popups Open/Close functions:
+  const handleOpenPopup = popup => setPopup(popup);
+  const handleClosePopup = () => setPopup(null);
+
   /* 
-  * Authentication / Authorization:
+   * Authentication / Authorization:
   */
   const [userAccount, setUserAccount] = useState();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  const successInfoPopup = {title: "Success!", children: <InfoTooltip image={success} imageAltText={"Success image."} msg={"Operation succeded!"} /> };
-  const failureInfoPopup = {title: "Warning!", children: <InfoTooltip image={failure} imageAltText={"Failure image."} msg={"An error has occured, please try again!"} /> };
+  const successInfoPopup = {
+    title: "Success!", 
+    children: <InfoTooltip 
+                image={success} 
+                imageAltText={"Success image."} 
+                msg={"Operation succeded!"} 
+                /> 
+  };
+
+  const failureInfoPopup = {
+    title: "Warning!", 
+    children: <InfoTooltip 
+                image={failure} 
+                imageAltText={"Failure image."} 
+                msg={"An error has occured, please try again!"} 
+                /> 
+  };
 
   //Token Verification:
   useEffect(() => {
@@ -43,9 +66,14 @@ export default function App() {
         setIsLoggedIn(true);
         navigate("/");
       })
-      .catch(console.error);
+      .catch((error) => {
+        handleOpenPopup(failureInfoPopup);
+        navigate("/signin");
+        console.log(`Error: ${error}`);
+      });
   }, []);
 
+  //User registration:
   const handleRegistration = ({ email, password }) => auth.register(email, password)
     .then(() => {
       handleOpenPopup(successInfoPopup);
@@ -56,6 +84,7 @@ export default function App() {
       console.log(`Error: ${error}`);
     });
 
+  //User login:
   const handleLogin = ({ email, password }) => {
     if (!email || !password) {
       return;
@@ -84,18 +113,12 @@ export default function App() {
     setIsLoggedIn(false);
   }
 
-  //Popups:
-  const [popup, setPopup] = useState(null);
-
-  //Popups Open/Close functions:
-  // const handleOpenPopup = popup => setPopup(popup);
-  const handleClosePopup = () => setPopup(null);
-
   /*
    * User:
   */
   //Loads user data from the api for the User Context: 
   const [currentUser, setCurrentUser] = useState({});
+
   useEffect(() => {
     api.getUserInfo().then(userData => setCurrentUser(userData));
   }, []);
