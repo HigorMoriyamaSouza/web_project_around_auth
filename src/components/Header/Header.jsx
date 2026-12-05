@@ -1,6 +1,7 @@
 import logo from '../../images/logo.svg'
+import HeaderMenu from './components/HeaderMenu'
 
-export default function Header() {
+export default function Header({ userEmail, isLoggedIn, handleLogout }) {
     return(
         <header className="header page__section">
             <img
@@ -8,6 +9,10 @@ export default function Header() {
                 className="logo header__logo"
                 src={logo}
             />
+            {
+                (isLoggedIn) && <HeaderMenu userEmail={userEmail} handleLogout={handleLogout} />
+            }
+            
         </header>
     );
 }

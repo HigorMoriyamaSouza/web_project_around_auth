@@ -14,7 +14,7 @@ class Api {
         /*
          * STORES CARDS ENDPOINT.
          */        
-       this._cardsDataUrl = `${this._options.baseUrl}/cards`;
+        this._cardsDataUrl = `${this._options.baseUrl}/cards`;
     }
 
     /*
@@ -38,6 +38,21 @@ class Api {
     async getUserInfo() {
         const response = await fetch(this._userDataUrl, { headers: this._headers });
         return this._handleResponseReturn(response);
+    }
+
+    async getUser(token) {
+        return await fetch('https://se-register-api.en.tripleten-services.com/v1/users/me', { 
+            method: "GET",    
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            } 
+        })
+        .then(response => (response.ok) 
+            ? response.json() 
+            : Promise.reject(`Error: ${response.status}`)
+        );
     }
     
     async setUserInfo(newUserName, newUserAbout) {
