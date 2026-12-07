@@ -120,8 +120,17 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState({});
 
   useEffect(() => {
-    api.getUserInfo().then(userData => setCurrentUser(userData));
-  }, []);
+    if (isLoggedIn) {
+      console.info('Loading user...');
+
+      api.getUserInfo()
+        .then(userData => setCurrentUser(userData))
+        .catch((error) => {
+          handleOpenPopup(failureInfoPopup);
+          console.log(`Error: ${error}`);
+        });
+    }
+  }, [isLoggedIn]);
 
   function handleUpdateUser(newUserName, newUserAbout) {
     api.setUserInfo(newUserName, newUserAbout).then(newUserData => {
@@ -142,8 +151,22 @@ export default function App() {
   */
   //Loads cards from the API:
   const [cards, setCards] = useState([]);
-  const handlesCardsLoad = () => api.getCards().then(cardsData => setCards(cardsData));
-  useEffect(() => { handlesCardsLoad() }, []);
+  const handlesCardsLoad = () => {
+    api.getCards()
+      .then(cardsData => setCards(cardsData))
+      .catch((error) => {
+          handleOpenPopup(failureInfoPopup);
+          console.log(`Error: ${error}`);
+      });
+  }
+
+  useEffect(() => { 
+    if (isLoggedIn) {
+      console.info('Loading cards...');
+
+      handlesCardsLoad(); 
+    }
+  }, [isLoggedIn]);
 
   async function handleAddPlaceSubmit(newCardName, newCardLink) {
     try{
@@ -175,45 +198,46 @@ export default function App() {
   }
   
   return (
-    <>
+    <CurrentUserContext.Provider 
+      value={{ currentUser, handleUpdateUser, handleUpdateAvatar }}
+    >
         <Routes>
-        {
-          //NONEXISTENT ROUTES:
-        }
-        <Route
-          path="*"
-          element={
-            <ProtectedRoute isLoggedIn={isLoggedIn}>
-              <Navigate to="/" replace/> 
-            </ProtectedRoute>
+          {
+            //NONEXISTENT ROUTES:
           }
-        ></Route>
+          <Route
+            path="*"
+            element={
+              <ProtectedRoute isLoggedIn={isLoggedIn}>
+                <Navigate to="/" replace/> 
+              </ProtectedRoute>
+            }
+          ></Route>
 
-        {
-          //REGISTER:
-        }
-        <Route
-          path="/signup"
-          element={<Register handleRegistration={handleRegistration}/>}
-        ></Route>
+          {
+            //REGISTER:
+          }
+          <Route
+            path="/signup"
+            element={<Register handleRegistration={handleRegistration}/>}
+          ></Route>
 
-        {
-          //LOGIN:
-        }
-        <Route
-          path="/signin"
-          element={<Login handleLogin={handleLogin}/>}
-        ></Route>
+          {
+            //LOGIN:
+          }
+          <Route
+            path="/signin"
+            element={<Login handleLogin={handleLogin}/>}
+          ></Route>
 
-        {
-          //CONTENT ROUTE:
-        }
-        <Route 
-          path="/"
-          element={
-            <ProtectedRoute isLoggedIn={isLoggedIn}>
-              <div className="page__content">
-                <CurrentUserContext.Provider value={{ currentUser, handleUpdateUser, handleUpdateAvatar }}>
+          {
+            //CONTENT ROUTE:
+          }
+          <Route 
+            path="/"
+            element={
+              <ProtectedRoute isLoggedIn={isLoggedIn}>
+                <div className="page__content">
                   <Header 
                     userEmail={userAccount} 
                     isLoggedIn={isLoggedIn} 
@@ -229,21 +253,20 @@ export default function App() {
                     onCardDelete={handleCardDelete}
                   />
                   <Footer />
-                </CurrentUserContext.Provider>
-              </div>
-            </ProtectedRoute>
-          }
-        ></Route>
+                </div>
+              </ProtectedRoute>
+            }
+          ></Route>
       </Routes>
 
-          { 
-            //Popups Rendering
-            popup && (
-                <Popup onClose={handleClosePopup} title={popup.title}>
-                    {popup.children}
-                </Popup>
-            )
-          }
-    </>
+      { 
+        //Popups Rendering
+        popup && (
+            <Popup onClose={handleClosePopup} title={popup.title}>
+                {popup.children}
+            </Popup>
+        )
+      }
+    </CurrentUserContext.Provider>
   )
 }
