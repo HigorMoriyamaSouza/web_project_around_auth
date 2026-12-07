@@ -1,4 +1,5 @@
 # Around the U.S. — React Authentication & Authorization
+# Tripleten web_project_around_auth
 
 A responsive, single-page photo-sharing interface built with **React** and **Vite** as part of **TripleTen Sprint 17**. This iteration adds account registration, sign-in, persistent token-based sessions, and protected routes to the existing profile and photo-card experience.
 
